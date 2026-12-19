@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>The Prompter — Mode d'emploi</title>
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: Inter, "DejaVu Sans", sans-serif; color:#1c1c1c; font-size:9.6pt; line-height:1.36; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { width:210mm; height:297mm; padding:13mm 16mm 13mm; position:relative; page-break-after:always; overflow:hidden; }
+.page:last-child { page-break-after:auto; }
+.foot { position:absolute; bottom:7mm; left:16mm; right:16mm; font-size:8pt; color:#888; display:flex; justify-content:space-between; border-top:0.5pt solid #ddd; padding-top:2mm; }
+h1 { font-size:30pt; margin:0; letter-spacing:-0.5pt; }
+h2 { font-size:15pt; margin:0 0 3mm; padding-bottom:1.5mm; border-bottom:2pt solid #f39200; }
+h2 .n { display:inline-block; background:#111; color:#f39200; width:8mm; text-align:center; border-radius:1.5mm; margin-right:2.5mm; font-size:12pt; }
+h3 { font-size:11pt; margin:4mm 0 1.5mm; }
+p { margin:0 0 2.2mm; }
+ul { margin:0 0 2.5mm; padding-left:5mm; } li { margin-bottom:1mm; }
+section { margin-bottom:4.5mm; }
+.orange { color:#e07b00; }
+code, .mono { font-family:"DejaVu Sans Mono", monospace; font-size:9pt; background:#f3f1ec; padding:0 1mm; border-radius:1mm; }
+table { border-collapse:collapse; width:100%; margin:1mm 0 3mm; font-size:9.6pt; }
+th { background:#111; color:#fff; text-align:left; padding:1.4mm 2.5mm; font-weight:600; }
+td { padding:1.3mm 2.5mm; border-bottom:0.5pt solid #ddd; vertical-align:top; }
+tr:nth-child(even) td { background:#faf8f4; }
+.btn { display:inline-block; width:6.5mm; height:6.5mm; line-height:6.5mm; border-radius:50%; background:#111; color:#f39200; text-align:center; font-weight:700; font-size:9.5pt; }
+.note { background:#fff5e6; border-left:3pt solid #f39200; padding:2.5mm 3.5mm; margin:2mm 0 3mm; border-radius:0 1.5mm 1.5mm 0; }
+.warn { background:#fdecec; border-left:3pt solid #c62828; padding:2.5mm 3.5mm; margin:2mm 0 3mm; border-radius:0 1.5mm 1.5mm 0; }
+.cols { display:flex; gap:7mm; } .cols > div { flex:1; }
+/* couverture */
+.hero { background:#0b0b0b; color:#eee; border-radius:3mm; padding:7mm 9mm; display:flex; align-items:center; gap:9mm; margin-bottom:5mm; }
+.hero img { height:44mm; border-radius:1.5mm; border:0.5pt solid #333; }
+.hero h1 { color:#f39200; }
+.hero .sub { font-size:13pt; color:#ccc; margin-top:1mm; }
+.hero .desc { margin-top:5mm; font-size:10pt; color:#bbb; max-width:105mm; }
+.steps { display:flex; gap:3mm; margin:2mm 0 4mm; }
+.steps div { flex:1; background:#f6f4ef; border-radius:2mm; padding:3mm; font-size:9.3pt; }
+.steps b { display:block; color:#e07b00; font-size:15pt; line-height:1; margin-bottom:1.5mm; }
+/* pédalier */
+.pedal { display:flex; gap:2.5mm; background:#2a2a2a; padding:4mm; border-radius:3mm; margin:2mm 0 3mm; }
+.pedal div { flex:1; background:#3b3b3b; border-radius:2mm; padding:3mm 2mm; text-align:center; color:#eee; font-size:8.6pt; line-height:1.3; }
+.pedal .k { display:block; margin:0 auto 2mm; width:11mm; height:11mm; line-height:11mm; border-radius:50%; background:#111; border:1.2pt solid #f39200; color:#f39200; font-weight:700; font-size:13pt; }
+.pedal small { display:block; color:#f3b25a; margin-top:1.5mm; }
+/* arborescence */
+.tree { font-family:"DejaVu Sans Mono", monospace; font-size:9pt; background:#111; color:#ddd; padding:4mm 5mm; border-radius:2mm; line-height:1.55; white-space:pre; }
+.tree .d { color:#f39200; } .tree .c { color:#888; }
+/* maquette écran */
+.screen { width:38mm; height:67mm; background:#000; border:2.5mm solid #222; border-radius:2mm; position:relative; color:#ddd; font-size:5.5pt; padding:3mm 2.5mm; flex:none; }
+.screen .l { height:1mm; background:#ddd; margin:1.25mm 0; border-radius:0.5mm; opacity:.85; }
+.screen .ch { height:1.2mm; background:#f39200; width:30%; margin:2.6mm 0 0; opacity:.8; }
+.screen .bar { position:absolute; left:0; right:0; bottom:0; border-top:0.4pt solid #444; padding:1.3mm 2mm; display:flex; justify-content:space-between; font-size:5pt; color:#aaa; }
+.screen .pg { position:absolute; top:1.5mm; right:2mm; color:#f39200; font-weight:700; font-size:6.5pt; }
+.callouts { flex:1; font-size:9.4pt; }
+.callouts p { margin-bottom:2.5mm; }
+/* aide-mémoire */
+.cut { margin-top:4mm; border:1.2pt dashed #777; border-radius:2mm; padding:4.5mm 5mm 4mm; position:relative; }
+.cut .sc { position:absolute; top:-3.6mm; left:8mm; background:#fff; padding:0 2mm; font-size:11pt; color:#555; }
+.cut h3 { margin:0 0 2.5mm; font-size:12pt; }
+.cut table { font-size:9.2pt; margin:0; }
+.cut td, .cut th { padding:1.1mm 2mm; }
+.cut .mini { font-size:8pt; color:#555; margin-top:2mm; }
+td.mono { background:none !important; font-weight:600; }
+.dep td { padding:1.05mm 2.5mm; }
+</style></head><body>
+
+<!-- PAGE 1 -->
+<div class="page">
+  <div class="hero">
+    <img src="demarrage.png" alt="">
+    <div>
+      <h1>The Prompter</h1>
+      <div class="sub">Mode d'emploi</div>
+      <div class="desc">Un prompteur de scène qui affiche vos paroles et grilles d'accords (en PDF) sur un écran vertical. Il se pilote au pied, sans ordinateur&nbsp;: vous tournez les pages et changez de morceau avec le pédalier.</div>
+    </div>
+  </div>
+
+  <section>
+    <h2>En bref</h2>
+    <div class="steps">
+      <div><b>1</b>Rangez vos PDF sur une clé USB, dans un dossier <b style="display:inline;font-size:inherit;color:inherit">PROMPTEUR</b>.</div>
+      <div><b>2</b>Allumez le prompteur et branchez la clé. Attendez «&nbsp;Import terminé&nbsp;».</div>
+      <div><b>3</b>Retirez la clé. Jouez&nbsp;: le pédalier tourne les pages.</div>
+      <div><b>4</b>À la fin, éteignez <u>toujours</u> par le menu avant de débrancher.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">1</span>Le pédalier</h2>
+    <p>Le pédalier a 5 boutons. Un <b>appui court</b> est un simple tapotement. Un <b>appui long</b> consiste à garder le pied appuyé environ <b>0,7&nbsp;seconde</b>.</p>
+    <div class="pedal">
+      <div><span class="k">1</span>Page précédente<small>long&nbsp;: début du morceau</small></div>
+      <div><span class="k">2</span>Morceau précédent</div>
+      <div><span class="k">3</span>Morceau suivant</div>
+      <div><span class="k">4</span>Page suivante<small>long&nbsp;: liste des morceaux</small></div>
+      <div><span class="k">5</span>Tourner l'écran de 180°</div>
+    </div>
+    <table>
+      <tr><th style="width:15%">Bouton</th><th style="width:32%">Pendant un morceau</th><th style="width:25%">Appui long</th><th>Dans une liste</th></tr>
+      <tr><td><span class="btn">1</span></td><td>Page précédente</td><td>Retour à la 1<sup>re</sup> page</td><td>Retour</td></tr>
+      <tr><td><span class="btn">2</span></td><td>Morceau précédent</td><td>—</td><td>Monter</td></tr>
+      <tr><td><span class="btn">3</span></td><td>Morceau suivant</td><td>—</td><td>Descendre</td></tr>
+      <tr><td><span class="btn">4</span></td><td>Page suivante</td><td>Liste des morceaux</td><td>Ouvrir</td></tr>
+      <tr><td><span class="btn">5</span></td><td>Tourner l'écran de 180°</td><td>—</td><td>Tourner l'écran</td></tr>
+    </table>
+    <p><b>Le bouton 4 est celui qu'on utilise le plus</b>&nbsp;: il fait avancer les pages. Le bouton 5 sert si l'écran est monté dans l'autre sens&nbsp;; le prompteur s'en souvient au prochain démarrage.</p>
+    <div class="note"><b>Clavier USB.</b> Un clavier USB (ou un pavé numérique) branché sur le prompteur fonctionne aussi&nbsp;: les touches <b>1 à 5</b> font la même chose que les boutons 1 à 5, appui long compris. C'est pratique pour répéter ou pour vérifier si une panne vient du pédalier.</div>
+  </section>
+  <div class="foot"><span>The Prompter — Mode d'emploi</span><span>1 / 4</span></div>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page">
+  <section>
+    <h2><span class="n">2</span>Préparer la clé USB</h2>
+    <div class="cols">
+      <div>
+        <p>Sur la clé, créez un dossier nommé <b>PROMPTEUR</b>. Dedans, faites <b>un sous-dossier par setlist</b>, et mettez <b>un PDF par morceau</b> dans chaque sous-dossier.</p>
+        <ul>
+          <li>Numérotez les fichiers pour fixer l'ordre&nbsp;: <code>01 - Titre.pdf</code>, <code>02 - Titre.pdf</code>…</li>
+          <li>Les numéros n'apparaissent pas à l'écran&nbsp;: seul le titre est affiché.</li>
+          <li>Le morceau 2 passe bien avant le 10, même sans zéro devant.</li>
+          <li>Le nom du sous-dossier est le nom de la setlist.</li>
+          <li>La clé doit être formatée en <b>FAT32</b> ou <b>exFAT</b> (c'est le cas de la plupart des clés neuves).</li>
+        </ul>
+      </div>
+      <div style="flex:0 0 78mm">
+<div class="tree"><span class="d">CLÉ USB/</span>
+└─ <span class="d">PROMPTEUR/</span>
+   ├─ <span class="d">Concert Noël/</span>
+   │  ├─ 01 - Intro.pdf
+   │  ├─ 02 - Hallelujah.pdf
+   │  └─ 03 - Let It Be.pdf
+   ├─ <span class="d">Bal du 14 juillet/</span>
+   │  ├─ 01 - ….pdf
+   │  └─ 02 - ….pdf
+   └─ prompteur.conf  <span class="c">(facultatif)</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h3>Conseils pour des PDF bien lisibles</h3>
+    <ul>
+      <li><b>Format idéal&nbsp;: 90 × 160 mm</b> (portrait). C'est la forme exacte de l'écran, la page le remplit donc entièrement, sans bandes ni réduction.</li>
+      <li><b>Du texte plutôt qu'un scan.</b> Un PDF exporté depuis Word, LibreOffice, Pages ou un logiciel de partitions reste net. Un scan ou une photo donne un texte flou et plus long à préparer.</li>
+      <li>Utilisez une <b>grande police</b>, en noir sur fond blanc. Le prompteur inverse automatiquement les couleurs (texte clair sur fond noir) et retire les marges blanches.</li>
+      <li>Pensez <b>une page = un écran</b>&nbsp;: coupez les pages entre deux couplets, pas au milieu d'une phrase.</li>
+      <li>Avec un PDF A4, réglez <code>ajustement = largeur</code> (voir page 3) pour obtenir un texte environ 2 fois plus grand.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="n">3</span>Importer les morceaux</h2>
+    <ol style="margin:0 0 3mm;padding-left:5mm">
+      <li>Allumez le prompteur et attendez l'écran d'accueil (sur un Pi 1, le démarrage prend environ une minute).</li>
+      <li>Branchez la clé. Le prompteur la détecte tout seul et copie son contenu.</li>
+      <li>Chaque page est ensuite <b>préparée</b> pour l'écran&nbsp;: comptez environ <b>2,5&nbsp;secondes par page</b>. Un concert de 20 morceaux de 3 pages prend donc 2 à 3 minutes.</li>
+      <li>Quand «&nbsp;<b>Import terminé</b>&nbsp;» s'affiche, vous pouvez retirer la clé.</li>
+    </ol>
+    <div class="note">
+      <b>Bon à savoir</b>
+      <ul style="margin:1mm 0 0">
+        <li>La préparation ne se fait <b>qu'une seule fois</b>. Ensuite, les pages s'affichent instantanément, même sans clé.</li>
+        <li>Lors d'un nouvel import, les PDF <b>inchangés</b> sont réutilisés tels quels&nbsp;: seuls les morceaux nouveaux ou modifiés sont préparés.</li>
+        <li>Chaque import <b>remplace toute la bibliothèque</b>. Gardez donc sur la clé l'ensemble de vos setlists, pas seulement la nouvelle.</li>
+      </ul>
+    </div>
+  </section>
+  <div class="foot"><span>The Prompter — Mode d'emploi</span><span>2 / 4</span></div>
+</div>
+
+<!-- PAGE 3 -->
+<div class="page">
+  <section>
+    <h2><span class="n">4</span>Lire l'écran</h2>
+    <div style="display:flex;gap:9mm;align-items:flex-start">
+      <div class="screen">
+        <div class="pg">2/3</div>
+        <div class="ch"></div><div class="l" style="width:85%"></div><div class="l" style="width:70%"></div><div class="l" style="width:90%"></div><div class="l" style="width:60%"></div>
+        <div class="ch"></div><div class="l" style="width:80%"></div><div class="l" style="width:75%"></div><div class="l" style="width:88%"></div>
+        <div class="ch"></div><div class="l" style="width:65%"></div><div class="l" style="width:82%"></div><div class="l" style="width:72%"></div><div class="l" style="width:55%"></div>
+        <div class="bar"><span>4/12</span><span>Suivant&nbsp;: Let It Be</span></div>
+      </div>
+      <div class="callouts">
+        <p><b>En haut&nbsp;: le numéro de page</b> (par exemple 2/3). Il est <b class="orange">orange</b> tant qu'il reste une page à venir dans le morceau. Quand il redevient normal, vous êtes sur la dernière page.</p>
+        <p><b>Au centre&nbsp;: la page du PDF</b>, agrandie au maximum, en texte clair sur fond noir.</p>
+        <p><b>En bas&nbsp;: la position dans la setlist</b> (ici le 4<sup>e</sup> morceau sur 12) et le <b>titre du morceau suivant</b>, pour annoncer la suite sans regarder ailleurs.</p>
+        <p><b>Après une coupure de courant</b>, le prompteur revient sur la même setlist et le même morceau.</p>
+        <p>Pour passer au morceau suivant, utilisez le bouton 3. Avec le réglage <code>derniere_page_vers_suivant = oui</code>, le bouton 4 enchaîne aussi sur le morceau suivant depuis la dernière page.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">5</span>La liste des morceaux et le menu</h2>
+    <p>Un <b>appui long sur le bouton 4</b> ouvre la liste des morceaux de la setlist en cours. Déplacez-vous avec <span class="btn">2</span> (monter) et <span class="btn">3</span> (descendre), ouvrez avec <span class="btn">4</span>, revenez en arrière avec <span class="btn">1</span>.</p>
+    <p>La liste se termine par deux entrées&nbsp;:</p>
+    <ul>
+      <li><b>[ Changer de setlist ]</b>&nbsp;: affiche la liste des setlists de la clé importée. Choisissez-en une avec 2/3 et ouvrez-la avec 4.</li>
+      <li><b>[ Éteindre le prompteur ]</b>&nbsp;: arrête proprement l'appareil.</li>
+    </ul>
+    <div class="warn"><b>Toujours éteindre par le menu.</b> Débrancher le courant sans passer par «&nbsp;Éteindre le prompteur&nbsp;» peut abîmer la carte mémoire. Après avoir choisi Éteindre, attendez que l'écran soit noir et que le petit voyant vert du Raspberry Pi ne clignote plus (une vingtaine de secondes), puis débranchez.</div>
+  </section>
+
+  <section>
+    <h2><span class="n">6</span>Les réglages (facultatif)</h2>
+    <p>Pour changer l'affichage, posez un fichier texte <b>prompteur.conf</b> dans le dossier PROMPTEUR de la clé (à côté des setlists). Il est pris en compte au prochain import. Une ligne par réglage, par exemple&nbsp;: <code>ajustement = largeur</code> puis, à la ligne, <code>derniere_page_vers_suivant = oui</code>. Les lignes absentes gardent leur valeur par défaut.</p>
+    <table>
+      <tr><th style="width:30%">Réglage</th><th style="width:15%">Par défaut</th><th>Effet</th></tr>
+      <tr><td class="mono">inversion</td><td>oui</td><td>Texte clair sur fond noir. <code>non</code> garde les couleurs du PDF (noir sur blanc).</td></tr>
+      <tr><td class="mono">recadrage</td><td>oui</td><td>Retire les marges blanches autour du texte pour l'agrandir.</td></tr>
+      <tr><td class="mono">ajustement</td><td>page</td><td><code>page</code>&nbsp;: la page entière tient sur l'écran. <code>largeur</code>&nbsp;: la page occupe toute la largeur, le texte est environ 2 fois plus grand et la page est coupée en 2 ou 3 écrans, entre les couplets.</td></tr>
+      <tr><td class="mono">derniere_page_vers_suivant</td><td>non</td><td><code>oui</code>&nbsp;: à la dernière page, le bouton 4 passe directement au morceau suivant.</td></tr>
+      <tr><td class="mono">resolution_rendu</td><td>1600</td><td>Finesse de la préparation. <code>1200</code> rend l'import plus rapide, avec un texte un peu moins fin.</td></tr>
+    </table>
+
+  </section>
+  <div class="foot"><span>The Prompter — Mode d'emploi</span><span>3 / 4</span></div>
+</div>
+
+<!-- PAGE 4 -->
+<div class="page">
+  <section>
+    <h2><span class="n">7</span>Dépannage</h2>
+    <table class="dep">
+      <tr><th style="width:34%">Problème</th><th>Que faire</th></tr>
+      <tr><td>L'écran reste noir à l'allumage</td><td>Patientez une minute&nbsp;: le Raspberry Pi 1 est lent à démarrer. Vérifiez que le câble HDMI est bien branché <b>avant</b> d'allumer, et que l'écran est sur la bonne entrée.</td></tr>
+      <tr><td>L'image est à l'envers</td><td>Appuyez sur le <b>bouton 5</b>. Le réglage est gardé au prochain démarrage.</td></tr>
+      <tr><td>«&nbsp;Aucun morceau&nbsp;» s'affiche</td><td>Aucune bibliothèque n'a encore été importée. Branchez la clé et vérifiez que le dossier s'appelle bien <b>PROMPTEUR</b>.</td></tr>
+      <tr><td>La clé n'est pas reconnue</td><td>Vérifiez qu'elle est en FAT32 ou exFAT, débranchez-la puis rebranchez-la. Essayez un autre port USB ou une autre clé.</td></tr>
+      <tr><td>Un morceau manque</td><td>Le fichier doit finir par <code>.pdf</code> et se trouver <b>dans un sous-dossier</b> de setlist, pas directement dans PROMPTEUR.</td></tr>
+      <tr><td>Les morceaux ne sont pas dans le bon ordre</td><td>Ajoutez un numéro au début de chaque nom&nbsp;: <code>01 - </code>, <code>02 - </code>…</td></tr>
+      <tr><td>L'import est très long</td><td>C'est normal la première fois (environ 2,5 s par page). Pour accélérer, ajoutez <code>resolution_rendu = 1200</code> dans prompteur.conf.</td></tr>
+      <tr><td>Le texte est trop petit</td><td>Utilisez des PDF au format 90 × 160 mm avec une grande police, ou ajoutez <code>ajustement = largeur</code>.</td></tr>
+      <tr><td>Le texte est flou ou tout noir</td><td>Le PDF est sans doute un scan ou une photo. Refaites-le depuis un traitement de texte. Si l'affichage est illisible, essayez <code>inversion = non</code>.</td></tr>
+      <tr><td>Un bouton du pédalier ne répond plus</td><td>Testez la même touche sur un clavier USB (touches 1 à 5). Si le clavier fonctionne, le problème vient du câble ou du connecteur du pédalier.</td></tr>
+    </table>
+    <p style="font-size:8.6pt;color:#666">Pour la personne qui a installé le prompteur&nbsp;: la commande <code>journalctl -u prompteur -n 50</code>, tapée sur le Raspberry Pi, affiche les derniers messages d'erreur.</p>
+  </section>
+
+  <div class="cut" style="margin-top:7mm">
+    <span class="sc">✂ &nbsp;à découper et à coller près du pédalier</span>
+    <div style="display:flex;gap:6mm;align-items:flex-start">
+      <div style="flex:1">
+        <h3>The Prompter — aide-mémoire</h3>
+        <table>
+          <tr><th style="width:13%"></th><th>Appui court</th><th>Appui long (0,7 s)</th><th>Dans une liste</th></tr>
+          <tr><td><span class="btn">1</span></td><td>Page précédente</td><td>Début du morceau</td><td>Retour</td></tr>
+          <tr><td><span class="btn">2</span></td><td>Morceau précédent</td><td>—</td><td>Monter</td></tr>
+          <tr><td><span class="btn">3</span></td><td>Morceau suivant</td><td>—</td><td>Descendre</td></tr>
+          <tr><td><span class="btn">4</span></td><td><b>Page suivante</b></td><td>Liste des morceaux</td><td>Ouvrir</td></tr>
+          <tr><td><span class="btn">5</span></td><td>Tourner l'écran 180°</td><td>—</td><td>—</td></tr>
+        </table>
+        <div class="mini">N° de page <b class="orange">orange</b> = il reste des pages. Fin de liste&nbsp;: Changer de setlist · Éteindre.<br><b>Toujours éteindre par le menu avant de débrancher.</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cut" style="margin-top:5mm;padding:3mm 5mm">
+    <span class="sc">✂ &nbsp;version compacte</span>
+    <div style="display:flex;gap:2mm;font-size:8.6pt;text-align:center">
+      <div style="flex:1"><span class="btn">1</span><br>Page ◀<br><span style="color:#777">long&nbsp;: début</span></div>
+      <div style="flex:1"><span class="btn">2</span><br>Morceau ◀</div>
+      <div style="flex:1"><span class="btn">3</span><br>Morceau ▶</div>
+      <div style="flex:1"><span class="btn">4</span><br><b>Page ▶</b><br><span style="color:#777">long&nbsp;: liste</span></div>
+      <div style="flex:1"><span class="btn">5</span><br>Écran ↻ 180°</div>
+    </div>
+  </div>
+  <div class="foot"><span>The Prompter — Mode d'emploi</span><span>4 / 4</span></div>
+</div>
+</body></html>

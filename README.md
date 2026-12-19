@@ -52,6 +52,8 @@ Un clavier USB ou une pédale « tourne-page » USB ou Bluetooth du commerce fon
 
 ## 2. Installation
 
+📖 **Mode d'emploi pour le musicien** (4 pages à imprimer, avec un aide-mémoire à découper) : [docs/mode-emploi/The-Prompter-mode-emploi.pdf](docs/mode-emploi/The-Prompter-mode-emploi.pdf).
+
 Guides détaillés : **[installation logicielle](docs/INSTALLATION-LOGICIELLE.md)** (de la carte SD vierge au premier démarrage) et **[câblage du pédalier](docs/INSTALLATION-ELECTRIQUE.md)**.
 
 En bref, sur un Pi en **Raspberry Pi OS Lite (32-bit)** avec SSH activé :
