@@ -1,0 +1,16 @@
+[Unit]
+Description=Prompteur de scène (PDF, pédalier GPIO)
+After=local-fs.target systemd-udev-settle.service
+Conflicts=getty@tty1.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/prompteur --config /etc/prompteur.conf
+Restart=always
+RestartSec=2
+# root : nécessaire pour le framebuffer, les entrées, le montage de la clé USB et l'extinction.
+User=root
+Nice=-5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,12 @@
+[Unit]
+Description=Écran de démarrage du prompteur
+DefaultDependencies=no
+After=systemd-udevd.service
+Before=prompteur.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/prompteur-demarrage
+
+[Install]
+WantedBy=sysinit.target
