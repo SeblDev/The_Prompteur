@@ -3,3 +3,4 @@
 *.raw binary
 *.bin binary
 *.png binary
+*.stl binary

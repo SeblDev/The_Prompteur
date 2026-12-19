@@ -52,6 +52,18 @@ Un clavier USB ou une pédale « tourne-page » USB ou Bluetooth du commerce fon
 
 ---
 
+### Boîtier imprimé en 3D
+
+Le dossier [`boitier-3d`](boitier-3d) contient un boîtier extra-plat pour le Pi 1 B+ : 91 × 62 × 25 mm, en deux pièces à imprimer sans support (PLA, couches de 0,2 mm).
+
+![Boîtier du Pi](boitier-3d/apercu-arriere.png)
+
+- `pi1bplus-base.stl` et `pi1bplus-couvercle.stl` : les pièces à imprimer.
+- Le couvercle a une fente au-dessus du connecteur GPIO, et la paroi arrière une encoche pour faire sortir le câble du pédalier.
+- Tous les ports restent accessibles, ainsi que la carte SD.
+- La carte se fixe avec 4 vis M2.5 × 6 autotaraudeuses. Le couvercle s'emboîte sans vis.
+- `boitier-pi1bplus.scad` est la source [OpenSCAD](https://openscad.org). Si le couvercle est trop serré, augmenter `FIT`.
+
 ## 2. Installation
 
 📖 **Mode d'emploi pour le musicien** (4 pages à imprimer, avec un aide-mémoire à découper) : [docs/mode-emploi/The-Prompter-mode-emploi.pdf](docs/mode-emploi/The-Prompter-mode-emploi.pdf).
