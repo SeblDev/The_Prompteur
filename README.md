@@ -4,6 +4,17 @@
 
 > 🤖 **Dev with Claude** : ce projet a été conçu et développé avec Claude, l'assistant d'Anthropic, du code Rust au câblage du pédalier.
 
+### Proposition : un wedge de scène réversible (écran 23" ou 24")
+
+Un caisson en triangle, posé au sol comme un retour de scène, avec l'écran en portrait sur la face inclinée. Posé sur son grand côté, l'écran est à 35° pour jouer **debout**. Retourné sur son petit côté, il passe à 55° pour jouer **assis**. L'image se retrouve alors à l'envers : le **bouton 5** la remet à l'endroit (rotation de 180°).
+
+<p align="center">
+  <img src="docs/images/wedge-debout.png" alt="Wedge position debout : écran à 35°" width="49%">
+  <img src="docs/images/wedge-assis.png" alt="Wedge position assise : écran à 55°" width="49%">
+</p>
+
+Dimensions : profil 51 × 36 cm, largeur 40 cm, face écran de 62 cm. Vues d'artiste, pas encore un plan de construction.
+
 Version allégée inspirée de LivePrompter : des PDF (paroles et accords) sur un écran vertical 720p, avec un pédalier 5 boutons branché sur le GPIO. Un écran de démarrage (main « rock » en pixel art) s'affiche pendant le démarrage. Le Pi démarre directement sur le prompteur, sans bureau ni souris.
 
 - Écrit en Rust, **sans aucune bibliothèque externe** (le binaire fait environ 1 Mo).
