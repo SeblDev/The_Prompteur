@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/images/banniere.png" alt="The Prompteur" width="100%"></p>
+
 # The Prompteur : prompteur de scène pour Raspberry Pi (dès le Pi 1 B+)
 
 > 🤖 **Dev with Claude** : ce projet a été conçu et développé avec Claude, l'assistant d'Anthropic, du code Rust au câblage du pédalier.
