@@ -65,7 +65,7 @@ L'installeur télécharge alors Rust et compile sur le Pi : de 2 à 4 minutes su
 - installe `/usr/local/bin/prompteur`, `/etc/prompteur.conf` (sans écraser un réglage existant) et le service `prompteur.service` ;
 - installe l'écran de démarrage, une main « rock » en pixel art ;
 - fait démarrer le Pi en mode console et libère le premier écran (tty1) pour le prompteur ;
-- déclare les **5 boutons du pédalier** dans `/boot/firmware/config.txt` (GPIO 17, 27, 22, 23 et 24) ;
+- déclare les **3 boutons du pad** et le **bouton de rotation** dans `/boot/firmware/config.txt` (GPIO 17, 27, 22 et 24) ; les lignes d'un ancien pédalier 4 ou 5 boutons sont remplacées ;
 - règle l'écran en 1280×720, sans mise en veille ni curseur, dans `cmdline.txt`.
 
 On peut relancer `installer.sh` sans risque, par exemple après une mise à jour : il ne refait que ce qui manque. Pour forcer la compilation : `COMPILER=1 ./installer.sh`.
@@ -80,7 +80,7 @@ Au redémarrage :
 1. la main « rock » s'affiche pendant le démarrage ;
 2. puis l'écran **« Aucun morceau »** apparaît.
 
-S'il est à l'envers, appuyer sur le **bouton 5** ou sur la touche 5 d'un clavier USB : l'écran se retourne, et ce choix est gardé.
+S'il est à l'envers, appuyer sur le **bouton de rotation** ou sur la touche 5 d'un clavier USB : l'écran se retourne, et ce choix est gardé.
 
 Ensuite, brancher une clé USB qui contient un dossier `PROMPTEUR` : voir le README, section « Préparer la clé USB ».
 
@@ -89,7 +89,7 @@ Ensuite, brancher une clé USB qui contient un dossier `PROMPTEUR` : voir le REA
 ```bash
 systemctl is-active prompteur                       # doit répondre « active »
 journalctl -u prompteur -n 30                       # journal du programme
-grep -c "label=bouton" /boot/firmware/config.txt    # doit répondre 5
+grep -c "gpio-key" /boot/firmware/config.txt        # doit répondre 4
 vcgencmd get_throttled                              # 0x0 = alimentation correcte
 ```
 

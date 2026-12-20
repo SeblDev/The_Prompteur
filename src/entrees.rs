@@ -1,8 +1,8 @@
 //! Lecture du pédalier et des claviers via /dev/input/event* (aucune dépendance).
 //!
-//! Les 5 boutons GPIO sont déclarés au noyau par l'overlay « gpio-key » : ils
-//! deviennent des touches F1 à F5. Un clavier USB ou une pédale « tourne-page »
-//! du commerce fonctionnent donc aussi, sans rien changer.
+//! Les 3 boutons du pad et le bouton de rotation sont déclarés au noyau par
+//! l'overlay « gpio-key » : ils deviennent les touches F1, F2, F3 et F5. Un clavier
+//! USB ou une pédale « tourne-page » du commerce fonctionnent donc aussi.
 
 use std::collections::HashSet;
 use std::fs::{self, File};
@@ -15,20 +15,17 @@ use std::time::Duration;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Touche {
-    /// Bouton 1 : page précédente (appui long : début du morceau ; liste : retour).
+    /// Bouton 1 (gauche) : page précédente ; maintenu : morceaux précédents ; liste : monter.
     B1,
-    /// Bouton 2 : morceau précédent.
+    /// Bouton 2 (central) : valider dans une liste ; maintenu : liste des morceaux / retour.
     B2,
-    /// Bouton 3 : morceau suivant.
+    /// Bouton 3 (droite) : page suivante ; maintenu : morceaux suivants ; liste : descendre.
     B3,
-    /// Bouton 4 : page suivante (appui long : liste des morceaux ; liste : ouvrir).
-    B4,
-    /// Bouton 5 : retourne l'écran de 180°.
-    B5,
-    PagePrec,
+    /// Bouton de rotation (sur le wedge) : retourne l'écran de 180°.
+    Rotation,
+    /// Échap : ouvre directement la liste des morceaux.
     Liste,
 }
-
 pub enum Evt {
     Appui(Touche),
     Relache(Touche),
@@ -40,14 +37,12 @@ pub enum Evt {
 
 fn touche_de(code: u16) -> Option<Touche> {
     Some(match code {
-        // Chiffres 1 à 5 : rangée du haut (codes 2 à 6) et pavé numérique (79, 80, 81, 75, 76).
-        59 | 102 | 14 | 2 | 79 => Touche::B1,                  // F1, Début, Retour arrière, 1
-        60 | 103 | 3 | 80 => Touche::B2,                       // F2, Haut, 2
-        61 | 108 | 4 | 81 => Touche::B3,                       // F3, Bas, 3
-        62 | 57 | 28 | 96 | 106 | 109 | 5 | 75 => Touche::B4,  // F4, Espace, Entrée, Droite, Page suiv., 4
-        63 | 6 | 76 => Touche::B5,                             // F5, 5
-        105 | 104 => Touche::PagePrec,           // Gauche, Page préc.
-        1 => Touche::Liste,                      // Échap
+        // Chiffres : rangée du haut (codes 2 à 6) et pavé numérique (79, 80, 81, 76).
+        59 | 105 | 104 | 103 | 14 | 2 | 79 => Touche::B1, // F1, Gauche, Page préc., Haut, Retour arrière, 1
+        60 | 28 | 96 | 3 | 80 => Touche::B2,              // F2, Entrée (et celle du pavé), 2
+        61 | 106 | 109 | 108 | 57 | 4 | 81 => Touche::B3, // F3, Droite, Page suiv., Bas, Espace, 3
+        62 | 63 | 5 | 6 | 75 | 76 => Touche::Rotation,       // F4, F5 (bouton du wedge), 4, 5
+        1 => Touche::Liste,                               // Échap
         _ => return None,
     })
 }
@@ -101,21 +96,40 @@ pub fn demarrer(tx: Sender<Evt>) {
 }
 
 /// Simulation : une commande par ligne sur l'entrée standard.
-/// « 1 » à « 4 » = appui court, « 1l » / « 4l » = appui long, « p » = page précédente,
+/// « 1 » à « 3 » = appui court, « 1l » à « 3l » = appui long, « 1d » / « 1u » = bouton
+/// enfoncé / relâché, « 5 » = rotation,
 /// « import DOSSIER » = importe un dossier comme une clé USB, « q » = quitter.
 pub fn demarrer_stdin(tx: Sender<Evt>) {
     thread::spawn(move || {
         for ligne in std::io::stdin().lock().lines().map_while(Result::ok) {
             let l = ligne.trim();
             let long = l.ends_with('l') && l.len() == 2;
+            // « 1d » / « 1u » : bouton enfoncé / relâché (pour tester les appuis maintenus).
+            let t = match &l[..l.len().min(1)] {
+                "1" => Some(Touche::B1),
+                "2" => Some(Touche::B2),
+                "3" => Some(Touche::B3),
+                _ => None,
+            };
+            if let (Some(t), true) = (t, l.len() == 2) {
+                let e = match &l[1..] {
+                    "d" => Some(Evt::Appui(t)),
+                    "u" => Some(Evt::Relache(t)),
+                    _ => None,
+                };
+                if let Some(e) = e {
+                    if tx.send(e).is_err() {
+                        return;
+                    }
+                    continue;
+                }
+            }
             let e = match &l[..l.len().min(1)] {
                 _ if l.starts_with("import ") => Evt::ImportDossier(PathBuf::from(l[7..].trim())),
                 "1" => Evt::Direct(Touche::B1, long),
                 "2" => Evt::Direct(Touche::B2, long),
                 "3" => Evt::Direct(Touche::B3, long),
-                "4" => Evt::Direct(Touche::B4, long),
-                "5" => Evt::Direct(Touche::B5, false),
-                "p" => Evt::Direct(Touche::PagePrec, false),
+                "5" => Evt::Direct(Touche::Rotation, false),
                 "q" => break,
                 _ => continue,
             };

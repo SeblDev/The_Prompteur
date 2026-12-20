@@ -79,6 +79,9 @@ pub struct App {
     erreur: Option<String>,
     pub vue: Vue,
     pub fin: bool,
+    /// Bouton 1 ou 3 maintenu : on fait défiler les titres sans charger les pages
+    /// (trop lent sur un Pi 1) ; le morceau s'ouvre quand on relâche.
+    defile: bool,
     simulation: bool,
 }
 
@@ -110,6 +113,7 @@ impl App {
             erreur: None,
             vue: Vue::Morceau,
             fin: false,
+            defile: false,
             simulation,
         }
     }
@@ -168,6 +172,7 @@ impl App {
     }
 
     fn ouvrir_morceau(&mut self) {
+        self.defile = false;
         self.page = 0;
         self.pages.clear();
         self.erreur = None;
@@ -283,15 +288,38 @@ impl App {
     /// Le bouton a-t-il une fonction « appui long » dans la vue actuelle ?
     pub fn a_long(&self, t: Touche) -> bool {
         match self.vue {
-            Vue::Morceau => matches!(t, Touche::B1 | Touche::B4),
-            Vue::Morceaux { .. } | Vue::Setlists { .. } => t == Touche::B4,
+            Vue::Morceau => matches!(t, Touche::B1 | Touche::B2 | Touche::B3),
+            Vue::Morceaux { .. } | Vue::Setlists { .. } => t == Touche::B2,
             _ => false,
         }
     }
 
-    /// Maintenir le bouton fait défiler la liste.
+    /// Maintenir le bouton fait défiler la liste (bouton 1 : monter, bouton 3 : descendre).
     pub fn repetable(&self, t: Touche) -> bool {
-        matches!(self.vue, Vue::Morceaux { .. } | Vue::Setlists { .. }) && matches!(t, Touche::B2 | Touche::B3)
+        matches!(self.vue, Vue::Morceaux { .. } | Vue::Setlists { .. }) && matches!(t, Touche::B1 | Touche::B3)
+    }
+
+    /// Après l'appui long, garder le bouton enfoncé continue de changer de morceau.
+    pub fn long_repetable(&self, t: Touche) -> bool {
+        matches!(self.vue, Vue::Morceau) && matches!(t, Touche::B1 | Touche::B3)
+    }
+
+    /// Bouton relâché : fin du défilement des morceaux, on ouvre celui qui est affiché.
+    pub fn relache(&mut self, _t: Touche) -> bool {
+        if self.defile {
+            self.ouvrir_morceau();
+            return true;
+        }
+        false
+    }
+
+    /// Passe au morceau `mi` pendant un défilement : seul le titre est affiché.
+    fn defiler_vers(&mut self, mi: usize) {
+        self.mi = mi;
+        self.page = 0;
+        self.pages.clear();
+        self.erreur = None;
+        self.defile = true;
     }
 
     pub fn tick(&mut self, now: Instant) -> bool {
@@ -307,7 +335,7 @@ impl App {
     }
 
     pub fn action(&mut self, t: Touche, long: bool) {
-        if t == Touche::B5 {
+        if t == Touche::Rotation {
             // Retourne l'écran de 180° : même taille, donc le cache reste valable.
             self.aff.sortie.retourner();
             if let Some(r) = self.aff.sortie.rotation() {
@@ -327,7 +355,7 @@ impl App {
             Vue::Morceaux { sel } => self.action_morceaux(sel, t, long),
             Vue::Setlists { sel } => self.action_setlists(sel, t, long),
             Vue::Extinction => {
-                if t == Touche::B4 {
+                if t == Touche::B2 {
                     self.eteindre()
                 } else {
                     Vue::Morceaux { sel: self.mi }
@@ -337,31 +365,41 @@ impl App {
     }
 
     fn action_morceau(&mut self, t: Touche, long: bool) -> Vue {
+        let nb = self.nb_morceaux();
         match (t, long) {
-            (Touche::B4, false) => {
+            // Bouton 3 : page suivante ; sur la dernière page, morceau suivant.
+            (Touche::B3, false) => {
                 if self.page + 1 < self.pages.len() {
                     self.page += 1;
-                } else if self.cfg.derniere_page_vers_suivant && self.mi + 1 < self.nb_morceaux() {
+                } else if self.mi + 1 < nb {
                     self.mi += 1;
                     self.ouvrir_morceau();
                 }
             }
-            (Touche::B4, true) | (Touche::Liste, _) => return Vue::Morceaux { sel: self.mi },
-            (Touche::B2, _) => {
-                if self.mi > 0 {
+            // Bouton 1 : page précédente ; sur la 1re page, morceau précédent (sa 1re page).
+            (Touche::B1, false) => {
+                if self.page > 0 {
+                    self.page -= 1;
+                } else if self.mi > 0 {
                     self.mi -= 1;
                     self.ouvrir_morceau();
                 }
             }
-            (Touche::B3, _) => {
-                if self.mi + 1 < self.nb_morceaux() {
-                    self.mi += 1;
-                    self.ouvrir_morceau();
+            // Maintenus : défilement des morceaux, ouverture au relâchement.
+            (Touche::B3, true) => {
+                if self.mi + 1 < nb {
+                    self.defiler_vers(self.mi + 1);
                 }
             }
-            (Touche::B1, true) => self.page = 0,
-            (Touche::B1, false) | (Touche::PagePrec, _) => self.page = self.page.saturating_sub(1),
-            (Touche::B5, _) => {}
+            (Touche::B1, true) => {
+                if self.mi > 0 {
+                    self.defiler_vers(self.mi - 1);
+                } else if !self.defile {
+                    self.page = 0; // déjà au 1er morceau : retour à son début
+                }
+            }
+            (Touche::B2, true) | (Touche::Liste, _) => return Vue::Morceaux { sel: self.mi },
+            (Touche::B2, false) | (Touche::Rotation, _) => {}
         }
         Vue::Morceau
     }
@@ -370,9 +408,9 @@ impl App {
         let nb = self.nb_morceaux();
         let n = nb + 2; // + « changer de setlist » + « éteindre »
         match (t, long) {
-            (Touche::B2, _) | (Touche::PagePrec, _) => Vue::Morceaux { sel: (sel + n - 1) % n },
+            (Touche::B1, _) => Vue::Morceaux { sel: (sel + n - 1) % n },
             (Touche::B3, _) => Vue::Morceaux { sel: (sel + 1) % n },
-            (Touche::B4, false) => {
+            (Touche::B2, false) => {
                 if sel < nb {
                     self.mi = sel;
                     self.ouvrir_morceau();
@@ -383,6 +421,7 @@ impl App {
                     Vue::Extinction
                 }
             }
+            // Bouton 2 maintenu ou Échap : retour au morceau en cours.
             _ => Vue::Morceau,
         }
     }
@@ -393,14 +432,15 @@ impl App {
             return Vue::Morceaux { sel: 0 };
         }
         match (t, long) {
-            (Touche::B2, _) | (Touche::PagePrec, _) => Vue::Setlists { sel: (sel + n - 1) % n },
+            (Touche::B1, _) => Vue::Setlists { sel: (sel + n - 1) % n },
             (Touche::B3, _) => Vue::Setlists { sel: (sel + 1) % n },
-            (Touche::B4, false) => {
+            (Touche::B2, false) => {
                 self.sl = sel.min(n - 1);
                 self.mi = 0;
                 self.ouvrir_morceau();
                 Vue::Morceaux { sel: 0 }
             }
+            // Bouton 2 maintenu ou Échap : retour à la liste des morceaux.
             _ => Vue::Morceaux { sel: self.mi },
         }
     }
@@ -431,7 +471,7 @@ impl App {
                 let h = a.can.h as i32;
                 a.can.remplir(C_FOND_MENU);
                 a.p46.texte_centre(&mut a.can, h / 2 - 100, "Éteindre le prompteur ?", C_TEXTE);
-                a.p30.texte_centre(&mut a.can, h / 2, "Bouton 4 : éteindre", C_ACCENT);
+                a.p30.texte_centre(&mut a.can, h / 2, "Bouton 2 : éteindre", C_ACCENT);
                 a.p30.texte_centre(&mut a.can, h / 2 + 50, "Autre bouton : annuler", C_GRIS);
             }
             Vue::Message { titre, texte, .. } => {
@@ -479,6 +519,17 @@ impl App {
             return;
         }
         let titre = self.morceau().map(|m| m.titre.clone()).unwrap_or_default();
+        if self.defile {
+            let pos = format!("Morceau {}/{}", self.mi + 1, nb);
+            let a = &mut self.aff;
+            let (w, h) = (a.can.w as i32, a.can.h as i32);
+            a.can.remplir(C_FOND_MENU);
+            a.p30.texte_centre(&mut a.can, h / 2 - 110, &pos, C_GRIS);
+            let t = a.p46.tronquer(&titre, w - 40);
+            a.p46.texte_centre(&mut a.can, h / 2 - 40, &t, C_ACCENT);
+            a.p30.texte_centre(&mut a.can, h / 2 + 60, "Relâche pour ouvrir", C_GRIS);
+            return;
+        }
         let suivant = match self.setlists[self.sl].morceaux.get(self.mi + 1) {
             Some(m) => format!("Suivant : {}", m.titre),
             None => "Fin de la setlist".into(),
@@ -546,7 +597,7 @@ impl App {
         if haut + visibles < n {
             a.can.rect(w - 10, h - PIED - 48, 6, 40, C_GRIS);
         }
-        self.pied("", "1 : retour · 2/3 : choisir · 4 : ouvrir", C_GRIS);
+        self.pied("", "1/3 : choisir · 2 : ouvrir · 2 long : retour", C_GRIS);
     }
 
     fn dessiner_morceaux(&mut self, sel: usize) {

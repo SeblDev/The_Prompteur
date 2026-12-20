@@ -1,10 +1,10 @@
 [package]
 name = "prompteur"
-version = "1.1.0"
+version = "1.2.0"
 edition = "2021"
 license = "MIT"
 repository = "https://github.com/SeblDev/The_Prompteur"
-description = "Prompteur de scène léger pour Raspberry Pi (dès le Pi 1) : PDF, écran vertical, pédalier GPIO 5 boutons"
+description = "Prompteur de scène léger pour Raspberry Pi (dès le Pi 1) : PDF, écran vertical, pad 3 boutons"
 
 # Aucune dépendance externe : compile directement sur le Pi (environ 10 à 20 min sur un Pi 1).
 [dependencies]

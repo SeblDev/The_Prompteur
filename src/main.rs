@@ -1,4 +1,4 @@
-//! Prompteur de scène pour Raspberry Pi 3B.
+//! Prompteur de scène pour Raspberry Pi (dès le Pi 1 B+).
 //!
 //! Usage :
 //!   prompteur [--config /etc/prompteur.conf]
@@ -22,6 +22,9 @@ use app::App;
 use config::Config;
 use ecran::{Framebuffer, Sortie};
 use entrees::{Evt, Touche};
+
+/// Bouton 1 ou 3 maintenu : intervalle entre deux morceaux pendant le défilement.
+const DEFILEMENT_MS: u64 = 600;
 
 struct Tenue {
     t: Touche,
@@ -70,7 +73,7 @@ fn main() {
     cfg.appliquer_fichier(&conf_cle);
     let _ = fs::create_dir_all(&cfg.bibliotheque);
     let _ = fs::create_dir_all(&cfg.cache);
-    // Le bouton 5 a pu retourner l'écran : ce choix (fichier « rotation » à côté du
+    // Le bouton de rotation a pu retourner l'écran : ce choix (fichier « rotation » à côté du
     // fichier d'état) l'emporte sur le réglage du fichier de configuration.
     // Pour revenir au réglage : sudo rm /var/lib/prompteur/rotation
     if let Ok(t) = fs::read_to_string(cfg.etat.with_file_name("rotation")) {
@@ -115,9 +118,11 @@ fn main() {
     loop {
         let attente = Duration::from_millis(if tenues.is_empty() { 500 } else { 25 });
         let mut sale = false;
-        let maintenant = Instant::now();
         match rx.recv_timeout(attente) {
             Ok(Evt::Appui(t)) => {
+                // Heure de l'appui prise à la réception de l'événement (et non avant
+                // l'attente) : sinon un appui court pouvait passer pour un appui long.
+                let maintenant = Instant::now();
                 if !tenues.iter().any(|h| h.t == t) {
                     let attend_long = app.a_long(t);
                     if !attend_long {
@@ -134,10 +139,14 @@ fn main() {
                         app.action(t, false);
                         sale = true;
                     }
+                    if app.relache(t) {
+                        sale = true;
+                    }
                 }
             }
             Ok(Evt::Direct(t, l)) => {
                 app.action(t, l);
+                app.relache(t);
                 sale = true;
             }
             Ok(Evt::ImportDossier(p)) => {
@@ -153,6 +162,15 @@ fn main() {
             if h.attend_long {
                 if !h.long_fait && maintenant - h.debut >= long {
                     h.long_fait = true;
+                    h.derniere = maintenant;
+                    app.action(h.t, true);
+                    sale = true;
+                } else if h.long_fait
+                    && app.long_repetable(h.t)
+                    && maintenant - h.derniere >= Duration::from_millis(DEFILEMENT_MS)
+                {
+                    // Bouton toujours enfoncé : un morceau de plus à chaque intervalle.
+                    h.derniere = maintenant;
                     app.action(h.t, true);
                     sale = true;
                 }
@@ -174,7 +192,7 @@ fn main() {
             for d in presents.difference(&disques_connus) {
                 thread::sleep(Duration::from_millis(1500)); // laisse le noyau voir les partitions
                 app.importer_cle(d);
-                tenues.clear();
+                tenues.clear(); // (l'import rouvre le morceau : fin d'un éventuel défilement)
                 sale = true;
             }
             disques_connus = presents;

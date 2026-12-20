@@ -14,8 +14,6 @@ pub struct Config {
     /// « page » : une page PDF = un écran ; « largeur » : texte plus grand, page coupée en écrans.
     pub ajustement_largeur: bool,
     pub appui_long_ms: u64,
-    /// Sur la dernière page, « Play » passe au morceau suivant.
-    pub derniere_page_vers_suivant: bool,
     pub afficher_suivant: bool,
     pub bibliotheque: PathBuf,
     pub cache: PathBuf,
@@ -35,7 +33,6 @@ impl Default for Config {
             recadrage: true,
             ajustement_largeur: false,
             appui_long_ms: 700,
-            derniere_page_vers_suivant: false,
             afficher_suivant: true,
             bibliotheque: PathBuf::from("/var/lib/prompteur/bibliotheque"),
             cache: PathBuf::from("/var/lib/prompteur/cache"),
@@ -89,10 +86,8 @@ impl Config {
             }
             "inversion" => match booleen(v) { Some(b) => self.inversion = b, None => return false },
             "recadrage" => match booleen(v) { Some(b) => self.recadrage = b, None => return false },
-            "derniere_page_vers_suivant" => match booleen(v) {
-                Some(b) => self.derniere_page_vers_suivant = b,
-                None => return false,
-            },
+            // Ancien réglage : le bouton 3 enchaîne désormais toujours sur le morceau suivant.
+            "derniere_page_vers_suivant" => return booleen(v).is_some(),
             "afficher_suivant" => match booleen(v) { Some(b) => self.afficher_suivant = b, None => return false },
             "ajustement" => match v {
                 "page" => self.ajustement_largeur = false,

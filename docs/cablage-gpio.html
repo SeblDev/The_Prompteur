@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Câblage GPIO — The Prompteur</title>
+<style>
+@page { size:A4; margin:12mm; }
+body { font-family:"DejaVu Sans",sans-serif; font-size:10pt; color:#222; }
+h1 { font-size:18pt; margin:0 0 1mm; } .sub{color:#666;margin-bottom:5mm}
+h2 { font-size:12pt; border-bottom:2px solid #f39200; padding-bottom:1mm; margin:5mm 0 2mm; }
+table { border-collapse:collapse; width:100%; }
+th,td { border:1px solid #bbb; padding:1.6mm 2mm; text-align:left; vertical-align:middle; }
+th { background:#2a2a2a; color:#fff; }
+.b { display:inline-block; width:7mm; height:7mm; line-height:7mm; text-align:center; border-radius:50%; background:#111; color:#f39200; font-weight:bold; border:1.5px solid #f39200; }
+.cols { display:flex; gap:6mm; align-items:flex-start; }
+.hdr { border-collapse:collapse; width:auto; font-family:"DejaVu Sans Mono",monospace; font-size:9pt; }
+.hdr td { border:none; padding:0.6mm 1.5mm; }
+.pin { display:inline-block; width:4.5mm; height:4.5mm; border-radius:50%; background:#ccc; vertical-align:middle; }
+.g { background:#111; } .p1{background:#e53935} .p2{background:#1e88e5} .p3{background:#43a047} .pr{background:#8e24aa} .x{background:#fbc02d}
+.num { color:#555; text-align:center; width:7mm; }
+.l { text-align:right; } .used { font-weight:bold; }
+.warn { background:#fdecea; border-left:4px solid #e53935; padding:2mm 3mm; margin-top:3mm; }
+.note { background:#f3f1ec; border-left:4px solid #f39200; padding:2mm 3mm; margin-top:3mm; }
+pre { background:#f6f6f6; padding:2mm 3mm; font-size:9pt; margin:1mm 0; }
+.foot { color:#888; font-size:8pt; margin-top:4mm; }
+</style></head><body>
+<h1>The Prompteur — câblage GPIO</h1>
+<div class="sub">Raspberry Pi 1 B+ (connecteur 40 broches) · pad 3 boutons au pied + bouton de rotation sur le wedge · version 1.2.0</div>
+
+<h2>1. Branchements</h2>
+<table>
+<tr><th>Bouton</th><th>Rôle</th><th>GPIO</th><th>Broche du Pi</th><th>Masse</th><th>Touche vue par le Pi</th></tr>
+<tr><td><span class="b">1</span> pad, gauche</td><td>Reculer : page / morceau précédent</td><td>GPIO17</td><td><b>11</b></td><td rowspan="3">commune : <b>broche 9</b><br>(ou 14, 25)</td><td>F1</td></tr>
+<tr><td><span class="b">2</span> pad, centre</td><td>Menu : long = liste, court = valider</td><td>GPIO27</td><td><b>13</b></td><td>F2</td></tr>
+<tr><td><span class="b">3</span> pad, droite</td><td>Avancer : page / morceau suivant</td><td>GPIO22</td><td><b>15</b></td><td>F3</td></tr>
+<tr><td><span class="b">R</span> wedge</td><td>Retourner l'écran de 180°</td><td>GPIO24</td><td><b>18</b></td><td><b>broche 20</b></td><td>F5</td></tr>
+</table>
+<p>Chaque bouton se branche <b>entre sa broche GPIO et une masse</b>. <b>Aucune résistance</b> : le Pi active ses résistances de rappel internes. Interrupteurs <b>momentanés, normalement ouverts</b> (NO).</p>
+
+<div class="cols">
+<div>
+<h2>2. Connecteur du Pi (vu de dessus)</h2>
+<table class="hdr">
+<tr><td class="l">3,3 V ✗</td><td class="num">1</td><td><span class="pin x"></span></td><td><span class="pin"></span></td><td class="num">2</td><td>✗ 5 V</td></tr>
+<tr><td class="l"></td><td class="num">3</td><td><span class="pin"></span></td><td><span class="pin"></span></td><td class="num">4</td><td>✗ 5 V</td></tr>
+<tr><td class="l"></td><td class="num">5</td><td><span class="pin"></span></td><td><span class="pin g"></span></td><td class="num">6</td><td>GND</td></tr>
+<tr><td class="l"></td><td class="num">7</td><td><span class="pin"></span></td><td><span class="pin"></span></td><td class="num">8</td><td></td></tr>
+<tr><td class="l used">Masse pad · GND</td><td class="num">9</td><td><span class="pin g"></span></td><td><span class="pin"></span></td><td class="num">10</td><td></td></tr>
+<tr><td class="l used">Bouton 1 · GPIO17</td><td class="num">11</td><td><span class="pin p1"></span></td><td><span class="pin"></span></td><td class="num">12</td><td></td></tr>
+<tr><td class="l used">Bouton 2 · GPIO27</td><td class="num">13</td><td><span class="pin p2"></span></td><td><span class="pin g"></span></td><td class="num">14</td><td>GND</td></tr>
+<tr><td class="l used">Bouton 3 · GPIO22</td><td class="num">15</td><td><span class="pin p3"></span></td><td><span class="pin"></span></td><td class="num">16</td><td>(libre)</td></tr>
+<tr><td class="l">3,3 V ✗</td><td class="num">17</td><td><span class="pin x"></span></td><td><span class="pin pr"></span></td><td class="num">18</td><td class="used">GPIO24 · Rotation</td></tr>
+<tr><td class="l"></td><td class="num">19</td><td><span class="pin"></span></td><td><span class="pin g"></span></td><td class="num">20</td><td class="used">GND · masse rotation</td></tr>
+<tr><td class="l"></td><td class="num">…</td><td></td><td></td><td class="num">…</td><td></td></tr>
+</table>
+<p style="font-size:9pt">Rangée <b>intérieure</b> = broches impaires, <b>bord de la carte</b> = paires. La <b>broche 1</b> est dans le coin côté carte SD (soudure <b>carrée</b> sous la carte).</p>
+</div>
+<div style="flex:1">
+<h2>3. Schéma du pad</h2>
+<pre>
+ Prise (GX16-4, DIN ou XLR)   Pad
+ 1 ── GPIO17 (11) ── bouton 1 ──┐
+ 2 ── GPIO27 (13) ── bouton 2 ──┼─ masse
+ 3 ── GPIO22 (15) ── bouton 3 ──┤  commune
+ 4 ── GND    (9)  ──────────────┘
+
+ Wedge :
+ GPIO24 (18) ── bouton R ── GND (20)
+</pre>
+<p style="font-size:9pt">Câble blindé 4 conducteurs pour le pad (jusqu'à 5 m). Blindage relié à la masse <b>côté Pi seulement</b>. Noter les couleurs des fils sur une étiquette sous le pad.</p>
+<div class="warn"><b>Interdit :</b> jamais de bouton sur les broches <b>2 et 4 (5 V)</b> ni <b>1 et 17 (3,3 V)</b> : court-circuit. Ne jamais relier une GPIO au 5 V. Brancher Pi <b>éteint</b>.</div>
+<div class="note">La broche 16 (GPIO23) de l'ancien pédalier 4/5 boutons n'est plus utilisée.</div>
+</div>
+</div>
+
+<h2>4. Vérifier sur le Pi</h2>
+<pre>grep gpio-key /boot/firmware/config.txt          # 4 lignes : bouton1, bouton2, bouton3, rotation
+grep -E "^N:.*button" /proc/bus/input/devices    # button@11, @1b, @16, @18
+sudo apt install -y evtest && sudo evtest        # appuyer : KEY_F1, KEY_F2, KEY_F3, KEY_F5</pre>
+<p style="font-size:9pt">Un bouton ne répond pas ? Vérifier le fil sur la broche, puis l'interrupteur au multimètre (continuité : bip seulement pendant l'appui). Au clavier USB, les touches 1, 2, 3 et 5 font la même chose.</p>
+<div class="foot">The Prompteur · github.com/SeblDev/The_Prompteur · Développé avec Claude</div>
+</body></html>

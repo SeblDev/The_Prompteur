@@ -67,24 +67,25 @@ sudo systemctl daemon-reload
 sudo systemctl enable prompteur-demarrage.service
 sudo rm -f /usr/local/share/prompteur/demarrage.raw   # image de la toute première version
 
-echo "==> Pédalier (GPIO 17, 27, 22, 23, 24) et démarrage silencieux : $BOOT/config.txt"
+echo "==> Pad 3 boutons (GPIO 17, 27, 22) + bouton de rotation (GPIO 24) : $BOOT/config.txt"
 if ! grep -q "$MARQUEUR" "$BOOT/config.txt"; then
-    sudo tee -a "$BOOT/config.txt" >/dev/null <<EOF
-
-$MARQUEUR
-# 5 boutons entre GPIO et masse, résistances de rappel internes du Pi.
+    printf '\n%s\ndisable_splash=1\n' "$MARQUEUR" | sudo tee -a "$BOOT/config.txt" >/dev/null
+fi
+# On retire les lignes des boutons des versions précédentes (pédalier 4 ou 5 boutons),
+# puis on remet les lignes à jour juste sous le marqueur.
+sudo sed -i -e '/^dtoverlay=gpio-key,.*label=\(bouton[0-9]\|rotation\)/d' \
+            -e '/^# [0-9] boutons entre GPIO et masse/d' \
+            -e '/^# Boutons entre GPIO et masse/d' "$BOOT/config.txt"
+BOUTONS=$(mktemp)
+cat > "$BOUTONS" <<EOF
+# Boutons entre GPIO et masse, résistances de rappel internes du Pi.
 dtoverlay=gpio-key,gpio=17,active_low=1,gpio_pull=up,keycode=59,label=bouton1
 dtoverlay=gpio-key,gpio=27,active_low=1,gpio_pull=up,keycode=60,label=bouton2
 dtoverlay=gpio-key,gpio=22,active_low=1,gpio_pull=up,keycode=61,label=bouton3
-dtoverlay=gpio-key,gpio=23,active_low=1,gpio_pull=up,keycode=62,label=bouton4
-dtoverlay=gpio-key,gpio=24,active_low=1,gpio_pull=up,keycode=63,label=bouton5
-disable_splash=1
+dtoverlay=gpio-key,gpio=24,active_low=1,gpio_pull=up,keycode=63,label=rotation
 EOF
-fi
-# Installation faite avant le bouton 5 : on ajoute seulement sa ligne.
-if ! grep -q "label=bouton5" "$BOOT/config.txt"; then
-    sudo sed -i "/label=bouton4/a dtoverlay=gpio-key,gpio=24,active_low=1,gpio_pull=up,keycode=63,label=bouton5" "$BOOT/config.txt"
-fi
+sudo sed -i "/^$MARQUEUR\$/r $BOUTONS" "$BOOT/config.txt"
+rm -f "$BOUTONS"
 
 echo "==> Écran 720p, pas de mise en veille ni de curseur : $BOOT/cmdline.txt"
 CMD=$(cat "$BOOT/cmdline.txt")
